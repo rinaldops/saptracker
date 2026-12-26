@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.spec
+# Exceção: a spec do PyInstaller é versionada (usada pelo build e pelos testes).
+!sap_scripting_tool.spec
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tmp/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Docs build
+docs/_build/
+
+# Temp extraction of spec docx
+doc/_extract/
+
+# Local notes / secrets
+*.local
+secrets.*
+
+# Temporários: nunca publicar
+tmp/
+temp/
+.tmp/
+logs/
+*.log
+*.tmp
+*.bak
+~$*
+
+# Informações internas: nunca publicar
+interno/
+internal/
+privado/
+private/
+capturas/
+snapshots/
+historico-git/
+*.bundle
+
+prompts/
+licoes-aprendidas/
+
+# Testes e fixtures: podem reproduzir dados reais
+tests/
+test_*.py
+/docs/_spec_extracted.txt
+
+# Exportações de sessões SAP reais: nunca publicar
+*.xls
+*.xlsx
+*.xlsm
+*.csv

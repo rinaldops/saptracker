@@ -1,4 +1,5 @@
 """Algoritmo independente da API COM para capturar GuiTableControl paginado."""
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
@@ -38,9 +39,9 @@ def capture_table_pages(
             break
         for candidate in page:
             key = row_key(candidate) if row_key else tuple(sorted(candidate.items()))
-            # O último deslocamento do SAP pode sobrepor a viewport anterior.
-            # Não conte a mesma linha duas vezes, mas mantenha page_counts com
-            # a quantidade física lida para diagnóstico.
+            # O Ãºltimo deslocamento do SAP pode sobrepor a viewport anterior.
+            # NÃ£o conte a mesma linha duas vezes, mas mantenha page_counts com
+            # a quantidade fÃ­sica lida para diagnÃ³stico.
             if key in keys:
                 continue
             rows.append(candidate)

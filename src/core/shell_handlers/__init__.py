@@ -19,8 +19,8 @@ from src.core.shell_handlers.base import GuiShellHandler
 from src.core.shell_handlers.calendar import GuiCalendarHandler
 from src.core.shell_handlers.generic import GuiShellGenerico
 from src.core.shell_handlers.grid_view import GuiGridViewHandler
-from src.core.shell_handlers.text_edit import GuiTextEditHandler
 from src.core.shell_handlers.table_control import GuiTableControlHandler
+from src.core.shell_handlers.text_edit import GuiTextEditHandler
 from src.core.shell_handlers.toolbar import GuiToolbarHandler
 from src.core.shell_handlers.tree import GuiTreeHandler
 from src.utils.logger import get_logger

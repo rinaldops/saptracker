@@ -409,8 +409,9 @@ class AnalyserTab(QWidget):
         # tabela é uma operação síncrona e a tabela já faz a própria piscada;
         # não a registre como destaque persistente, evitando uma segunda
         # chamada Visualize(False) no mouse-release.
-        if tipo == "GuiTableColumn" and item.parent() is not None:
-            indice = item.parent().indexOfChild(item)
+        pai = item.parent()
+        if tipo == "GuiTableColumn" and pai is not None:
+            indice = pai.indexOfChild(item)
             selecionado = self._analyser.select_table_column(obj_id, indice)
             self._analyser.highlight(obj_id, on=True)
             if selecionado:

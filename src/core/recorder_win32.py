@@ -252,10 +252,10 @@ class Win32Recorder:
                     titulo,
                 )
                 continue
-            acao = self._capture(hwnd)
-            if acao is not None:
+            capturada = self._capture(hwnd)
+            if capturada is not None:
                 if titulo.casefold() in {"salvar como", "save as"}:
-                    self._deferred[hwnd] = acao
+                    self._deferred[hwnd] = capturada
                     logger.debug(
                         "Win32Recorder: diálogo '%s' aguardando fechamento para "
                         "capturar o nome final.",
@@ -264,20 +264,20 @@ class Win32Recorder:
                     continue
                 logger.info(
                     "Win32Recorder: diálogo '%s' capturado (%d controle(s)).",
-                    acao.args.get("title", "?"),
-                    len(acao.args.get("controls", [])),
+                    capturada.args.get("title", "?"),
+                    len(capturada.args.get("controls", [])),
                 )
-                detectadas.append(acao)
-                self._sink(acao)
+                detectadas.append(capturada)
+                self._sink(capturada)
         # Atualiza o estado dos diálogos adiados a cada ciclo, após a digitação.
         for hwnd in set(self._deferred) & atuais:
-            acao = self._capture(hwnd)
-            if acao is not None:
-                self._deferred[hwnd] = acao
+            capturada = self._capture(hwnd)
+            if capturada is not None:
+                self._deferred[hwnd] = capturada
                 logger.debug(
                     "Win32Recorder: estado de '%s' atualizado: %s",
                     self._title_safe(hwnd),
-                    acao.args.get("controls", []),
+                    capturada.args.get("controls", []),
                 )
         return detectadas
 

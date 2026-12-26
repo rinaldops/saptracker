@@ -2,7 +2,7 @@
 
 > Referência estática conferida em 2026-09-30 (inclui a camada CLI headless,
 > validada contra SAP GUI real). Versão/entrypoint e limites de execução
-> estão no [README](../README.md). Compatibilidade com uma versão de SAP GUI exige teste no ambiente.
+> estão no [README](https://github.com/rinaldops/saptracker#readme). Compatibilidade com uma versão de SAP GUI exige teste no ambiente.
 
 Este documento resume as decisões de design da SAP GUI Scripting Tool.
 

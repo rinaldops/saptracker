@@ -7,8 +7,8 @@ import time
 from typing import Any
 
 from src.core.com_utils import com_item, com_len, safe_com_call, safe_get
-from src.core.table_capture import capture_table_pages
 from src.core.shell_handlers.base import GuiShellHandler, Lang
+from src.core.table_capture import capture_table_pages
 from src.utils.logger import get_logger
 
 _CELL_RE = re.compile(r"/(?P<kind>txt|chk)(?P<name>[^/\[]+)\[(?P<column>\d+),(?P<row>\d+)\]$")
@@ -26,7 +26,9 @@ class GuiTableControlHandler(GuiShellHandler):
     sap_type = "GuiTableControl"
 
     @staticmethod
-    def _read_visible(obj: Any, row_offset: int = 0) -> tuple[dict[int, str], dict[int, dict[str, str]]]:
+    def _read_visible(
+        obj: Any, row_offset: int = 0
+    ) -> tuple[dict[int, str], dict[int, dict[str, str]]]:
         columns: dict[int, str] = {}
         rows: dict[int, dict[str, str]] = {}
         children = safe_get(obj, "Children")
@@ -62,14 +64,16 @@ class GuiTableControlHandler(GuiShellHandler):
             value = safe_get(cell, "Text", "")
             if match.group("kind") == "chk":
                 value = safe_get(cell, "Selected", value)
-            cells.append({
-                "id": str(safe_get(cell, "Id", "") or ""),
-                "tipo": str(safe_get(cell, "Type", "") or "GuiTextField"),
-                "coluna": int(match.group("column")),
-                "linha": int(match.group("row")),
-                "nome": match.group("name"),
-                "texto": "" if value is None else str(value),
-            })
+            cells.append(
+                {
+                    "id": str(safe_get(cell, "Id", "") or ""),
+                    "tipo": str(safe_get(cell, "Type", "") or "GuiTextField"),
+                    "coluna": int(match.group("column")),
+                    "linha": int(match.group("row")),
+                    "nome": match.group("name"),
+                    "texto": "" if value is None else str(value),
+                }
+            )
         return cells
 
     @staticmethod
@@ -82,17 +86,22 @@ class GuiTableControlHandler(GuiShellHandler):
             if column is None:
                 continue
             title = next(
-                (safe_get(column, attr, "") for attr in ("Title", "Caption", "Text")
-                 if safe_get(column, attr, "")),
+                (
+                    safe_get(column, attr, "")
+                    for attr in ("Title", "Caption", "Text")
+                    if safe_get(column, attr, "")
+                ),
                 "",
             )
             if title:
                 result[i] = str(title)
-        for i in (columns or {}):
+        for i in columns or {}:
             if i in result:
                 continue
             for method in ("GetColumnTitle", "GetColumnHeader", "GetColumnText"):
-                value = safe_com_call(lambda method=method, i=i: getattr(obj, method)(i), default="")
+                value = safe_com_call(
+                    lambda method=method, i=i: getattr(obj, method)(i), default=""
+                )
                 if value:
                     result[i] = str(value)
                     break
@@ -160,7 +169,13 @@ class GuiTableControlHandler(GuiShellHandler):
         maximum = safe_get(scrollbar, "Maximum", None)
         maximum = int(maximum) if maximum is not None else None
         original = safe_get(scrollbar, "Position", None)
-        logger.info("table_capture dimensions rows=%s visible=%s maximum=%s original=%s", row_count, visible, maximum, original)
+        logger.info(
+            "table_capture dimensions rows=%s visible=%s maximum=%s original=%s",
+            row_count,
+            visible,
+            maximum,
+            original,
+        )
 
         spxlsap_used = [False]
 
@@ -171,6 +186,7 @@ class GuiTableControlHandler(GuiShellHandler):
             if session is not None and table_id:
                 try:
                     import win32com.client
+
                     logger.info("table_capture SPXLSAP Window BEGIN page=%s", _position)
                     sp_window = win32com.client.Dispatch("SPXLSAP.GuiMainWindow")
                     sp_window.Init(session, "wnd[0]")
@@ -182,7 +198,11 @@ class GuiTableControlHandler(GuiShellHandler):
                     logger.exception("table_capture SPXLSAP FAILED page=%s: %s", _position, exc)
                     sp_table = None
             reader = sp_table or current_table()
-            logger.info("table_capture reader=%s page=%s", "SPXLSAP" if sp_table is not None else "COM", _position)
+            logger.info(
+                "table_capture reader=%s page=%s",
+                "SPXLSAP" if sp_table is not None else "COM",
+                _position,
+            )
             if not callable(safe_get(reader, "GetCell", None)):
                 _, visible_rows = self._read_visible(reader)
                 return [
@@ -194,8 +214,8 @@ class GuiTableControlHandler(GuiShellHandler):
                 for column, technical in sorted(columns.items()):
                     cell = None
                     # GetCell pode falhar enquanto o SAP troca a viewport.
-                    # Repetir a c�lula evita transformar uma falha transit�ria
-                    # em uma p�gina aparentemente vazia.
+                    # Repetir a célula evita transformar uma falha transitória
+                    # em uma página aparentemente vazia.
                     for _ in range(3):
                         cell = safe_com_call(lambda r=relative, c=column: reader.GetCell(r, c))
                         if cell is not None:
@@ -207,7 +227,7 @@ class GuiTableControlHandler(GuiShellHandler):
                     if str(safe_get(cell, "Type", "")) == "GuiCheckBox":
                         value = safe_get(cell, "Selected", value)
                     row[technical] = "" if value is None else str(value)
-                # A posi��o f�sica existe mesmo quando todas as c�lulas est�o
+                # A posição física existe mesmo quando todas as células estão
                 # vazias; isso preserva a quantidade de linhas por viewport.
                 row["__sap_absolute_row"] = _position + relative
                 result.append(row)
@@ -217,9 +237,16 @@ class GuiTableControlHandler(GuiShellHandler):
         def set_position(position: int) -> None:
             logger.info("table_capture scrollbar SET BEGIN requested=%s", position)
             current_scrollbar = safe_get(current_table(), "VerticalScrollbar") or scrollbar
-            logger.debug("table_capture scrollbar object resolved position_before=%s", safe_get(current_scrollbar, "Position", None))
+            logger.debug(
+                "table_capture scrollbar object resolved position_before=%s",
+                safe_get(current_scrollbar, "Position", None),
+            )
             safe_com_call(lambda: setattr(current_scrollbar, "Position", position))
-            logger.info("table_capture scrollbar SET END requested=%s effective=%s", position, safe_get(current_scrollbar, "Position", None))
+            logger.info(
+                "table_capture scrollbar SET END requested=%s effective=%s",
+                position,
+                safe_get(current_scrollbar, "Position", None),
+            )
             # SAP GUI atualiza os objetos de célula de forma assíncrona.
             time.sleep(0.08)
 
@@ -236,15 +263,19 @@ class GuiTableControlHandler(GuiShellHandler):
                 page_counts=page_counts,
             )
         finally:
-            # Com SPXLSAP, n�o reutilize o objeto de scrollbar COM antigo ap�s
+            # Com SPXLSAP, não reutilize o objeto de scrollbar COM antigo após
             # uma captura longa: essa escrita provocava a queda do SAP GUI.
-            # No caminho COM/fake, preservamos o contrato hist�rico e restauramos.
+            # No caminho COM/fake, preservamos o contrato histórico e restauramos.
             if spxlsap_used[0]:
-                logger.info("table_capture restore SKIP original=%s reason=spxlsap_stability", original)
+                logger.info(
+                    "table_capture restore SKIP original=%s reason=spxlsap_stability", original
+                )
             elif original is not None:
                 logger.info("table_capture restore BEGIN original=%s", original)
                 safe_com_call(lambda: setattr(scrollbar, "Position", original))
-                logger.info("table_capture restore END effective=%s", safe_get(scrollbar, "Position", None))
+                logger.info(
+                    "table_capture restore END effective=%s", safe_get(scrollbar, "Position", None)
+                )
 
         # Se GetCell não estiver disponível, preserva a página inicial lida
         # por Children em vez de retornar uma captura vazia.
@@ -256,34 +287,24 @@ class GuiTableControlHandler(GuiShellHandler):
                 titles[index] = _FIELD_HEADERS[field]
         for row in rows:
             row.pop("__sap_absolute_row", None)
-        result = self._result(columns, {i: row for i, row in enumerate(rows)}, row_count, titles)
+        result = self._result(columns, dict(enumerate(rows)), row_count, titles)
         result["paginas"] = page_counts if "page_counts" in locals() else []
         result["linhas_acumuladas"] = sum(result["paginas"])
         result["capturadas"] = len(rows)
         result["completa"] = len(rows) >= row_count
-        logger.info("table_capture END pages=%s accumulated=%s captured=%s complete=%s", len(result["paginas"]), result["linhas_acumuladas"], result["capturadas"], result["completa"])
+        logger.info(
+            "table_capture END pages=%s accumulated=%s captured=%s complete=%s",
+            len(result["paginas"]),
+            result["linhas_acumuladas"],
+            result["capturadas"],
+            result["completa"],
+        )
         return result
+
     def tirar_snapshot(self, obj: Any) -> dict[str, Any]:
         return {"tipo": self.sap_type}
 
-    def gerar_codigo(self, obj_id: str, antes: dict[str, Any], depois: dict[str, Any], lang: Lang) -> list[str]:
+    def gerar_codigo(
+        self, obj_id: str, antes: dict[str, Any], depois: dict[str, Any], lang: Lang
+    ) -> list[str]:
         return []
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

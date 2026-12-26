@@ -2,7 +2,8 @@
 
 Uso:
     python scripts/export_table.py --table-id "wnd[0]/usr/tblPROGRAMATABELA"
-    python scripts/export_table.py --table-id "wnd[0]/usr/tblPROGRAMATABELA" --connection 1 --session 0 --out dados.xlsx
+    python scripts/export_table.py --table-id "wnd[0]/usr/tblPROGRAMATABELA" ^
+        --connection 1 --session 0 --out dados.xlsx
 
 O ID aparece na aba Analisador; pode ser relativo à sessão, como acima.
 
@@ -10,6 +11,7 @@ A captura é feita pelo mesmo ``inspecionar_completo`` usado no diagnóstico do
 SAPTRACKER; portanto, ``GuiTableControl`` é lido página a página, sem depender
 de botão de exportação na transação.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -46,8 +48,7 @@ def export_xlsx(data: dict[str, Any], output: Path) -> int:
         from openpyxl.styles import Font
     except ImportError as exc:
         raise RuntimeError(
-            "A dependência openpyxl é necessária. Instale-a com: "
-            "python -m pip install openpyxl"
+            "A dependência openpyxl é necessária. Instale-a com: python -m pip install openpyxl"
         ) from exc
 
     columns = [str(column) for column in data.get("colunas", [])]
@@ -68,8 +69,10 @@ def export_xlsx(data: dict[str, Any], output: Path) -> int:
     sheet.freeze_panes = "A2"
     if headers:
         sheet.auto_filter.ref = sheet.dimensions
-        for index, header in enumerate(headers, start=1):
-            values = [str(sheet.cell(row, index).value or "") for row in range(1, sheet.max_row + 1)]
+        for index in range(1, len(headers) + 1):
+            values = [
+                str(sheet.cell(row, index).value or "") for row in range(1, sheet.max_row + 1)
+            ]
             sheet.column_dimensions[sheet.cell(1, index).column_letter].width = min(
                 60, max(12, max(len(value) for value in values) + 2)
             )
@@ -81,9 +84,13 @@ def export_xlsx(data: dict[str, Any], output: Path) -> int:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--connection", type=int, default=0, help="Índice da conexão SAP (padrão: 0).")
+    parser.add_argument(
+        "--connection", type=int, default=0, help="Índice da conexão SAP (padrão: 0)."
+    )
     parser.add_argument("--session", type=int, default=0, help="Índice da sessão SAP (padrão: 0).")
-    parser.add_argument("--table-id", required=True, help="ID da GuiTableControl, completo ou relativo à sessão.")
+    parser.add_argument(
+        "--table-id", required=True, help="ID da GuiTableControl, completo ou relativo à sessão."
+    )
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Arquivo XLSX de saída.")
     return parser.parse_args(argv)
 

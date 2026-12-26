@@ -9,8 +9,8 @@ delegando sua introspecção ao handler apropriado. Também oferece o *highlight
 from __future__ import annotations
 
 from collections.abc import Callable
-from time import perf_counter
 from dataclasses import dataclass, field
+from time import perf_counter
 from typing import Any
 
 from src.core.com_utils import (
@@ -158,7 +158,9 @@ class Analyser:
         shells = [n for n in todos if n.is_shell]
         logger.debug(
             "Árvore construída: %d nós, %d shells (%d com handler dedicado).",
-            len(todos), len(shells), sum(1 for n in shells if n.shell_supported),
+            len(todos),
+            len(shells),
+            sum(1 for n in shells if n.shell_supported),
         )
         return root
 
@@ -227,7 +229,11 @@ class Analyser:
         if is_shell:
             logger.debug(
                 "Shell detectado: id=%s Type=%r SubType=%r -> tipo=%r suportado=%s",
-                safe_get(obj, "Id", ""), sap_type, subtype, eff_type, supported,
+                safe_get(obj, "Id", ""),
+                sap_type,
+                subtype,
+                eff_type,
+                supported,
             )
 
         return ObjectNode(
@@ -283,11 +289,13 @@ class Analyser:
             node.children.extend(filhos)
             logger.debug(
                 "Conteúdo do shell %s (%s via %s): %d nós de conteúdo.",
-                node.id, node.type, type(handler).__name__, len(filhos),
+                node.id,
+                node.type,
+                type(handler).__name__,
+                len(filhos),
             )
         except Exception as e:  # noqa: BLE001 - introspecção é best-effort
-            logger.warning("Falha ao listar conteúdo do shell %s (%s): %s",
-                           node.id, node.type, e)
+            logger.warning("Falha ao listar conteúdo do shell %s (%s): %s", node.id, node.type, e)
 
     def _shell_content_nodes(
         self, shell_type: str, data: dict[str, Any], parent_id: str
@@ -311,10 +319,16 @@ class Analyser:
             ]
         if shell_type == "GuiCalendar":
             return [
-                ObjectNode(id=parent_id, type="GuiCalendarInfo",
-                           text=f"Data de foco: {data.get('data_foco', '')}"),
-                ObjectNode(id=parent_id, type="GuiCalendarInfo",
-                           text=f"Seleção: {data.get('selecao_inicio', '')}"),
+                ObjectNode(
+                    id=parent_id,
+                    type="GuiCalendarInfo",
+                    text=f"Data de foco: {data.get('data_foco', '')}",
+                ),
+                ObjectNode(
+                    id=parent_id,
+                    type="GuiCalendarInfo",
+                    text=f"Seleção: {data.get('selecao_inicio', '')}",
+                ),
             ]
         if shell_type == "GuiToolbarControl":
             return [
@@ -366,8 +380,11 @@ class Analyser:
         if linhas:
             grupo = ObjectNode(id=parent_id, type="GuiGridRows", text=f"Linhas ({total})")
             for i, linha in enumerate(linhas[:SHELL_TREE_MAX_ITEMS]):
-                valores = " | ".join(str(linha.get(c, "")) for c in colunas) if colunas \
+                valores = (
+                    " | ".join(str(linha.get(c, "")) for c in colunas)
+                    if colunas
                     else " | ".join(str(v) for v in linha.values())
+                )
                 grupo.children.append(
                     ObjectNode(
                         id=parent_id, type="GuiGridRow", name=str(i), text=f"[{i}] {valores}"
@@ -376,8 +393,11 @@ class Analyser:
             if len(linhas) > SHELL_TREE_MAX_ITEMS:
                 restante = len(linhas) - SHELL_TREE_MAX_ITEMS
                 grupo.children.append(
-                    ObjectNode(id=parent_id, type="GuiGridRow",
-                               text=f"... (+{restante} linhas — ver detalhes)")
+                    ObjectNode(
+                        id=parent_id,
+                        type="GuiGridRow",
+                        text=f"... (+{restante} linhas — ver detalhes)",
+                    )
                 )
             nodes.append(grupo)
         return nodes
@@ -388,10 +408,14 @@ class Analyser:
         titles = [str(t) for t in data.get("titulos", [])]
         nodes: list[ObjectNode] = []
         if columns:
-            group = ObjectNode(id=parent_id, type="GuiTableColumns", text=f"Colunas ({len(columns)})")
+            group = ObjectNode(
+                id=parent_id, type="GuiTableColumns", text=f"Colunas ({len(columns)})"
+            )
             group.children = [
                 ObjectNode(
-                    id=parent_id, type="GuiTableColumn", name=c,
+                    id=parent_id,
+                    type="GuiTableColumn",
+                    name=c,
                     text=f"{titles[i]} ({c})" if i < len(titles) and titles[i] else c,
                 )
                 for i, c in enumerate(columns)
@@ -399,20 +423,24 @@ class Analyser:
             nodes.append(group)
         cells = data.get("celulas", [])
         if cells:
-            group = ObjectNode(id=parent_id, type="GuiTableCells", text=f"Células visíveis ({len(cells)})")
+            group = ObjectNode(
+                id=parent_id, type="GuiTableCells", text=f"Células visíveis ({len(cells)})"
+            )
             for cell in cells:
-                column = int(cell.get("coluna", 0))
                 name = str(cell.get("nome", ""))
                 value = str(cell.get("texto", ""))
                 row = int(cell.get("linha", 0))
-                group.children.append(ObjectNode(
-                    id=str(cell.get("id", "")) or parent_id,
-                    type=str(cell.get("tipo", "GuiTextField")),
-                    name=name,
-                    text=f"[{row}] {name}: {value}",
-                ))
+                group.children.append(
+                    ObjectNode(
+                        id=str(cell.get("id", "")) or parent_id,
+                        type=str(cell.get("tipo", "GuiTextField")),
+                        name=name,
+                        text=f"[{row}] {name}: {value}",
+                    )
+                )
             nodes.append(group)
         return nodes
+
     def _tree_nodes(self, data: dict[str, Any], parent_id: str) -> list[ObjectNode]:
         """Reconstrói a hierarquia de nós de um GuiTree a partir das chaves.
 
@@ -492,12 +520,23 @@ class Analyser:
         """
         inicio = perf_counter()
         obj = self.find_by_id(obj_id)
-        encontrou = obj is not None
         if obj is None:
-            logger.info("highlight id=%s on=%s find_ms=%.1f result=False", obj_id, on, (perf_counter() - inicio) * 1000)
+            logger.info(
+                "highlight id=%s on=%s find_ms=%.1f result=False",
+                obj_id,
+                on,
+                (perf_counter() - inicio) * 1000,
+            )
             return False
         resultado = safe_com_call(lambda: obj.Visualize(on))
-        logger.info("highlight id=%s on=%s find_ms=%.1f total_ms=%.1f result=%s", obj_id, on, 0.0, (perf_counter() - inicio) * 1000, resultado is not None)
+        logger.info(
+            "highlight id=%s on=%s find_ms=%.1f total_ms=%.1f result=%s",
+            obj_id,
+            on,
+            0.0,
+            (perf_counter() - inicio) * 1000,
+            resultado is not None,
+        )
         return resultado is not None
 
     # ------------------------------------------------------------------ #
@@ -546,6 +585,7 @@ class Analyser:
         safe_com_call(lambda: setattr(obj, "SelectedRows", str(row)))
         atual = safe_get(obj, "CurrentCellRow", -1)
         return bool(atual == row)
+
     def select_table_column(self, obj_id: str, column: int) -> bool:
         """Seleciona uma coluna de ``GuiTableControl`` pelo índice SAP."""
         if column < 0:
@@ -553,16 +593,32 @@ class Analyser:
         inicio = perf_counter()
         table = self.find_by_id(obj_id)
         if table is None:
-            logger.info("select_table_column id=%s col=%s total_ms=%.1f result=False", obj_id, column, (perf_counter() - inicio) * 1000)
+            logger.info(
+                "select_table_column id=%s col=%s total_ms=%.1f result=False",
+                obj_id,
+                column,
+                (perf_counter() - inicio) * 1000,
+            )
             return False
         columns = safe_get(table, "Columns")
         selected = com_item(columns, column)
         if selected is None:
-            logger.info("select_table_column id=%s col=%s total_ms=%.1f result=False", obj_id, column, (perf_counter() - inicio) * 1000)
+            logger.info(
+                "select_table_column id=%s col=%s total_ms=%.1f result=False",
+                obj_id,
+                column,
+                (perf_counter() - inicio) * 1000,
+            )
             return False
         safe_com_call(lambda: setattr(selected, "Selected", True))
         result = bool(safe_get(selected, "Selected", False))
-        logger.info("select_table_column id=%s col=%s total_ms=%.1f result=%s", obj_id, column, (perf_counter() - inicio) * 1000, result)
+        logger.info(
+            "select_table_column id=%s col=%s total_ms=%.1f result=%s",
+            obj_id,
+            column,
+            (perf_counter() - inicio) * 1000,
+            result,
+        )
         return result
 
     # ------------------------------------------------------------------ #
